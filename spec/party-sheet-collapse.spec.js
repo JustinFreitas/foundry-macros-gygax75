@@ -24,8 +24,6 @@ global.game = {
 
 global.ui = { notifications: { warn: jest.fn(), info: jest.fn() } };
 
-global.$ = (x) => x;
-
 class MockDialogV2 {
     static instances = [];
     constructor(dialogData) {
@@ -69,7 +67,7 @@ function setup(charActors, tokens) {
 
 // Run a chosen direction button with a chosen size ("1" or "2").
 async function run(direction, size) {
-    const html = { find: jest.fn().mockReturnValue([{ value: size }]) };
+    const html = { querySelector: jest.fn().mockReturnValue({ value: size }) };
     await MockDialogV2.instances[0].config.buttons.find(b => b.action === direction).callback(null, null, { element: html });
 }
 

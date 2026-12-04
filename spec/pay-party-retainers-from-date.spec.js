@@ -1,4 +1,3 @@
-global.$ = (x) => x;
 const fs = require('fs');
 const path = require('path');
 
@@ -85,7 +84,7 @@ describe('PayPartyRetainersFromDate', () => {
 
   test('should pay retainers correctly for the specified period', async () => {
     const html = {
-      find: jest.fn(() => [{ value: '1/1/2025' }]),
+      querySelector: jest.fn(() => ({ value: '1/1/2025' })),
     };
 
     MockDialogV2.instances = [];
@@ -106,7 +105,7 @@ describe('PayPartyRetainersFromDate', () => {
 
   test('should write paidThroughDate in MM/DD/YYYY format so it round-trips with set-paid-through-date', async () => {
     const html = {
-      find: jest.fn(() => [{ value: '1/1/2025' }]),
+      querySelector: jest.fn(() => ({ value: '1/1/2025' })),
     };
 
     MockDialogV2.instances = [];
@@ -123,7 +122,7 @@ describe('PayPartyRetainersFromDate', () => {
 
   test('should reject an invalid start date without paying anyone', async () => {
     const html = {
-      find: jest.fn(() => [{ value: 'not a date' }]),
+      querySelector: jest.fn(() => ({ value: 'not a date' })),
     };
 
     MockDialogV2.instances = [];

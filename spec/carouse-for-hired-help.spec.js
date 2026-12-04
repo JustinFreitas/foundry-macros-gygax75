@@ -131,62 +131,7 @@ describe('CarouseForHiredHelp', () => {
         global.foundry = { applications: { api: { DialogV2: MockDialogV2 } } };
         global.Dialog = MockDialogV2;
 
-        // Mock jQuery element with jQuery methods directly on it
-        const elementMock = (selector) => {
-            const selfObj = {
-                empty: jest.fn().mockReturnThis(),
-                append: jest.fn().mockReturnThis(),
-                html: jest.fn().mockReturnThis(),
-                text: jest.fn().mockReturnThis(),
-                val: jest.fn(() => {
-                    if (selector === '#pc-select') return 'pc-1';
-                    if (selector === '#reputation-select') return '0';
-                    if (selector === '#advert-class-select') return 'Fighter';
-                    if (selector === '#generosity-select') return 'standard';
-                    return '';
-                }),
-                prop: jest.fn().mockReturnThis(),
-                show: jest.fn().mockReturnThis(),
-                hide: jest.fn().mockReturnThis(),
-                removeClass: jest.fn().mockReturnThis(),
-                addClass: jest.fn().mockReturnThis(),
-                click: jest.fn(handler => {
-                    handlers[selector] = handler;
-                    return selfObj;
-                }),
-                change: jest.fn(handler => {
-                    handlers[selector + '-change'] = handler;
-                    return selfObj;
-                }),
-                on: jest.fn((event, childSelector, handler) => {
-                    handlers[selector + '-' + event + '-' + childSelector] = handler;
-                    return selfObj;
-                }),
-                find: jest.fn(sel => elementMock(sel)),
-                0: { value: 'Fighter' }
-            };
-            return selfObj;
-        };
-
-        mockHtml = elementMock('');
-
-        // jQuery wrapper mock
-        global.jQuery = jest.fn((sel) => {
-            if (typeof sel === 'string') {
-                return elementMock(sel);
-            }
-            return {
-                attr: jest.fn(name => {
-                    if (name === 'data-tab') return 'status';
-                    if (name === 'data-id') return 'c1';
-                    return null;
-                }),
-                removeClass: jest.fn().mockReturnThis(),
-                addClass: jest.fn().mockReturnThis(),
-                val: jest.fn(() => 'c1'),
-                is: jest.fn(() => true)
-            };
-        });
+        delete global.jQuery;
     });
 
     afterEach(() => {
@@ -194,14 +139,30 @@ describe('CarouseForHiredHelp', () => {
         Math.random = originalRandom;
     });
 
+    async function renderDialog() {
+        const dialogEl = global.foundry.applications.api.DialogV2.instances[0].config.content;
+        jest.spyOn(dialogEl, 'querySelector');
+        dialogEl.querySelectorAll('[id]').forEach((el) => {
+            const origAdd = el.addEventListener.bind(el);
+            el.addEventListener = (evt, fn) => {
+                if (evt === 'click') handlers[`#${el.id}`] = fn;
+                else handlers[`#${el.id}-${evt}`] = fn;
+                return origAdd(evt, fn);
+            };
+        });
+        mockHtml = dialogEl;
+        await capturedRender({ target: { element: dialogEl } });
+        return dialogEl;
+    }
+
     test('should load Dialog and display selected PC stats correctly', async () => {
         eval(macroScript);
 
         expect(global.foundry.applications.api.DialogV2.instances.length).toBe(1);
-        await capturedRender({ target: { element: mockHtml } });
+        const dialogEl = await renderDialog();
 
         // Verify HTML element search was performed for pc-stats-display
-        expect(mockHtml.find).toHaveBeenCalledWith('#pc-stats-display');
+        expect(dialogEl.querySelector).toHaveBeenCalledWith('#pc-stats-display');
     });
 
     test('should report warning if PC limit reached', async () => {
@@ -217,15 +178,15 @@ describe('CarouseForHiredHelp', () => {
         game.actors.filter = jest.fn(callback => [playerActor, retainerActor].filter(callback));
 
         eval(macroScript);
-        await capturedRender({ target: { element: mockHtml } });
+        const dialogEl = await renderDialog();
 
         // Verify pc stats refresh was triggered
-        expect(mockHtml.find).toHaveBeenCalledWith('#pc-stats-display');
+        expect(dialogEl.querySelector).toHaveBeenCalledWith('#pc-stats-display');
     });
 
     test('should roll Tavern available Normal Humans', async () => {
         eval(macroScript);
-        await capturedRender({ target: { element: mockHtml } });
+        await renderDialog();
 
         const clickHandler = handlers['#roll-tavern-btn'];
         expect(clickHandler).toBeDefined();
@@ -245,7 +206,7 @@ describe('CarouseForHiredHelp', () => {
 
     test('should deduct gold and roll carousing candidates', async () => {
         eval(macroScript);
-        await capturedRender({ target: { element: mockHtml } });
+        await renderDialog();
 
         const clickHandler = handlers['#carouse-btn'];
         expect(clickHandler).toBeDefined();
@@ -277,7 +238,7 @@ describe('CarouseForHiredHelp', () => {
 
     test('should post advertisements and deduct 25gp', async () => {
         eval(macroScript);
-        await capturedRender({ target: { element: mockHtml } });
+        await renderDialog();
 
         const clickHandler = handlers['#post-advert-btn'];
         expect(clickHandler).toBeDefined();
@@ -298,7 +259,7 @@ describe('CarouseForHiredHelp', () => {
 
     test('should roll negotiation and hire candidate', async () => {
         eval(macroScript);
-        await capturedRender({ target: { element: mockHtml } });
+        await renderDialog();
 
         // Populate a candidate
         const state = playerActor.flags.ose.recruitmentState;

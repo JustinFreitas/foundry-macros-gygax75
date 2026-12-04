@@ -590,16 +590,13 @@ const formHtml = `
 `;
 
 // Helper: Setup PC options in dialog
-function initializePCSelect(html, pcs) {
-    const select = html.find('#pc-select');
-    select.empty();
-    for (const pc of pcs) {
-        select.append(`<option value="${pc.id}">${pc.name}</option>`);
-    }
+function initializePCSelect(root, pcs) {
+    const select = root.querySelector('#pc-select');
+    select.innerHTML = pcs.map(pc => `<option value="${pc.id}">${pc.name}</option>`).join('');
 }
 
 // Logic to refresh all UI fields based on active PC and state
-async function refreshUI(html, pcActor, state) {
+async function refreshUI(root, pcActor, state) {
     if (!pcActor) return;
     
     // Auto-decay effects if they expired
@@ -630,14 +627,14 @@ async function refreshUI(html, pcActor, state) {
     if (currentRetainersCount >= maxRetainers) {
         statsHtml += `<br/><span style="color: #ff5555; font-weight: bold;">⚠ PC has reached maximum retainer limit!</span>`;
     }
-    html.find('#pc-stats-display').html(statsHtml);
+    root.querySelector('#pc-stats-display').innerHTML = statsHtml;
 
     // 2. Unlocks
-    html.find('#unlock-gnome').prop('checked', !!state.unlockedGnome);
-    html.find('#unlock-woodelf').prop('checked', !!state.unlockedWoodElf);
+    root.querySelector('#unlock-gnome').checked = !!state.unlockedGnome;
+    root.querySelector('#unlock-woodelf').checked = !!state.unlockedWoodElf;
 
     // 3. Tavern Normal Humans / Reputation Penalty
-    html.find('#reputation-select').val(String(badReputation));
+    root.querySelector('#reputation-select').value = String(badReputation);
     
     // Incidents list (Active Effects)
     let incidentText = "";
@@ -663,72 +660,68 @@ async function refreshUI(html, pcActor, state) {
     } else {
         incidentText = "No active reputation incidents recorded.";
     }
-    html.find('#incidents-log-container').html(incidentText);
+    root.querySelector('#incidents-log-container').innerHTML = incidentText;
 
     // 4. Carousing weekly count
-    html.find('#carousing-success-count').text(`${state.carousingSuccesses} / 2`);
+    root.querySelector('#carousing-success-count').textContent = `${state.carousingSuccesses} / 2`;
 
     // 5. Active Advert
-    const advContainer = html.find('#advert-status-container');
-    const adClassSelect = html.find('#advert-class-select');
+    const advContainer = root.querySelector('#advert-status-container');
+    const adClassSelect = root.querySelector('#advert-class-select');
     
     // Populate advertisement class choices
-    adClassSelect.empty();
     const standardClasses = ["Cleric", "Magic-User", "Fighter", "Thief", "Halfling", "Dwarf", "Elf"];
     if (state.unlockedGnome) standardClasses.push("Gnome");
     if (state.unlockedWoodElf) standardClasses.push("Wood Elf");
-    for (const c of standardClasses) {
-        adClassSelect.append(`<option value="${c}">${c}</option>`);
-    }
+    adClassSelect.innerHTML = standardClasses.map(c => `<option value="${c}">${c}</option>`).join('');
 
     if (state.advert) {
-        advContainer.html(`
+        advContainer.innerHTML = `
             <div style="border: 1px solid #c9a054; padding: 6px; border-radius: 4px; background: rgba(201,160,84,0.1);">
                 <strong>Active Board Notice:</strong> ${state.advert.className}<br/>
                 <strong>Posted:</strong> ${state.advert.postedDateString}<br/>
                 <strong>Days Left:</strong> ${state.advert.daysLeft}<br/>
                 ${state.advert.lastRollDateString ? `<strong>Last Checked:</strong> ${state.advert.lastRollDateString}` : 'Not checked today'}
             </div>
-        `);
-        html.find('#advert-post-controls').hide();
-        html.find('#post-advert-btn').hide();
-        html.find('#roll-advert-btn').show();
+        `;
+        root.querySelector('#advert-post-controls').style.display = 'none';
+        root.querySelector('#post-advert-btn').style.display = 'none';
+        root.querySelector('#roll-advert-btn').style.display = '';
     } else {
-        advContainer.html("No active advertisement on the town board.");
-        html.find('#advert-post-controls').show();
-        html.find('#post-advert-btn').show();
-        html.find('#roll-advert-btn').hide();
+        advContainer.innerHTML = "No active advertisement on the town board.";
+        root.querySelector('#advert-post-controls').style.display = '';
+        root.querySelector('#post-advert-btn').style.display = '';
+        root.querySelector('#roll-advert-btn').style.display = 'none';
     }
 
     // 6. Candidate List
-    const cContainer = html.find('#candidates-container');
-    cContainer.empty();
+    const cContainer = root.querySelector('#candidates-container');
     if (state.candidates && state.candidates.length > 0) {
-        state.candidates.forEach((cand, idx) => {
+        cContainer.innerHTML = state.candidates.map((cand) => {
             const isSelected = state.selectedCandidateId === cand.id;
-            cContainer.append(`
+            return `
                 <div class="candidate-item ${isSelected ? 'selected' : ''}" data-id="${cand.id}">
                     <div class="candidate-info">
                         <strong>${cand.name}</strong> (${cand.className} Level ${cand.level})
                     </div>
                     <div class="candidate-dismiss" data-id="${cand.id}">✖</div>
                 </div>
-            `);
-        });
+            `;
+        }).join('');
     } else {
-        cContainer.html('<div style="padding: 10px; text-align: center; color: #666; font-size: 0.9em;">No candidates available.</div>');
+        cContainer.innerHTML = '<div style="padding: 10px; text-align: center; color: #666; font-size: 0.9em;">No candidates available.</div>';
     }
 
     // 7. Negotiation Panel
-    const negControls = html.find('#negotiation-controls');
+    const negControls = root.querySelector('#negotiation-controls');
     if (state.selectedCandidateId) {
         const candidate = state.candidates.find(c => c.id === state.selectedCandidateId);
         if (candidate) {
-            negControls.show();
-            html.find('#selected-candidate-name').text(`${candidate.name} (${candidate.className} Lvl ${candidate.level})`);
+            negControls.style.display = '';
+            root.querySelector('#selected-candidate-name').textContent = `${candidate.name} (${candidate.className} Lvl ${candidate.level})`;
             
             // Re-calculate details
-            const generosityVal = html.find('#generosity-select').val() || "standard";
+            const generosityVal = root.querySelector('#generosity-select').value || "standard";
             const gen = GENEROSITY_TABLE[generosityVal];
             
             const isDemiHuman = ["Dwarf", "Elf", "Halfling", "Gnome", "Wood Elf"].includes(candidate.className);
@@ -741,12 +734,12 @@ async function refreshUI(html, pcActor, state) {
                 • Reputation Modifier: <b>${badReputation}</b><br/>
                 • Net Reaction Roll Modifier: <b>${(reactionMod + gen.modifier + badReputation) >= 0 ? '+' : ''}${reactionMod + gen.modifier + badReputation}</b>
             `;
-            html.find('#negotiation-breakdown').html(modBreakdown);
+            root.querySelector('#negotiation-breakdown').innerHTML = modBreakdown;
         } else {
-            negControls.hide();
+            negControls.style.display = 'none';
         }
     } else {
-        negControls.hide();
+        negControls.style.display = 'none';
     }
 }
 
@@ -783,48 +776,49 @@ if (pcsInParty.length === 0) {
         ]
     });
     dialog.addEventListener("render", async (event) => {
-        const target = event.target.element;
-        const html = $(target);
+        const root = event.target.element;
             // Setup selections
-            initializePCSelect(html, pcsInParty);
+            initializePCSelect(root, pcsInParty);
             
             // Retrieve initially selected PC state
             state = await getPCState(activePC);
             await savePCState(activePC, state);
-            await refreshUI(html, activePC, state);
+            await refreshUI(root, activePC, state);
 
             // TAB INTERACTION
-            html.find('.recruitment-tab').click(function() {
-                const tab = jQuery(this).attr('data-tab');
-                html.find('.recruitment-tab').removeClass('active');
-                jQuery(this).addClass('active');
-                html.find('.tab-content').removeClass('active');
-                html.find(`#tab-${tab}`).addClass('active');
+            root.querySelectorAll('.recruitment-tab').forEach((tabEl) => {
+                tabEl.addEventListener('click', function() {
+                    const tab = this.getAttribute('data-tab');
+                    root.querySelectorAll('.recruitment-tab').forEach(el => el.classList.remove('active'));
+                    this.classList.add('active');
+                    root.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                    root.querySelector(`#tab-${tab}`)?.classList.add('active');
+                });
             });
 
             // PC SELECT INTERACTION
-            html.find('#pc-select').change(async function() {
-                const pcId = jQuery(this).val();
+            root.querySelector('#pc-select').addEventListener('change', async function() {
+                const pcId = this.value;
                 activePC = pcsInParty.find(pc => pc.id === pcId);
                 state = await getPCState(activePC);
                 await savePCState(activePC, state);
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
             // UNLOCK CHECKBOXES
-            html.find('#unlock-gnome').change(async function() {
-                state.unlockedGnome = jQuery(this).is(':checked');
+            root.querySelector('#unlock-gnome').addEventListener('change', async function() {
+                state.unlockedGnome = this.checked;
                 await savePCState(activePC, state);
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
-            html.find('#unlock-woodelf').change(async function() {
-                state.unlockedWoodElf = jQuery(this).is(':checked');
+            root.querySelector('#unlock-woodelf').addEventListener('change', async function() {
+                state.unlockedWoodElf = this.checked;
                 await savePCState(activePC, state);
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
             // TAVERN ROLL
-            html.find('#roll-tavern-btn').click(async function(e) {
+            root.querySelector('#roll-tavern-btn').addEventListener('click', async function(e) {
                 e.preventDefault();
                 const rollVal = (Math.floor(Math.random() * 4) + 1) + (Math.floor(Math.random() * 4) + 1); // 2d4
                 
@@ -846,11 +840,11 @@ if (pcsInParty.length === 0) {
                     content: `<h4>Threshold Tavern Update</h4><p>Word gets around, and <b>${rollVal} Normal Humans</b> enter the local tavern looking for adventure!</p>`
                 });
                 
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
             // CAROUSING
-            html.find('#carouse-btn').click(async function(e) {
+            root.querySelector('#carouse-btn').addEventListener('click', async function(e) {
                 e.preventDefault();
                 
                 // Cost check
@@ -918,11 +912,11 @@ if (pcsInParty.length === 0) {
                     });
                 }
                 
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
             // POST ADVERTISEMENT
-            html.find('#post-advert-btn').click(async function(e) {
+            root.querySelector('#post-advert-btn').addEventListener('click', async function(e) {
                 e.preventDefault();
                 
                 // Cost check
@@ -941,7 +935,7 @@ if (pcsInParty.length === 0) {
                 // Deduct gold
                 await deductBankGold(activePC, 25);
                 
-                const targetClass = html.find('#advert-class-select').val();
+                const targetClass = root.querySelector('#advert-class-select').value;
                 
                 state.advert = {
                     className: targetClass,
@@ -956,11 +950,11 @@ if (pcsInParty.length === 0) {
                     content: `<h4>Town Notice Posted</h4><p><b>${activePC.name}</b> posts an advertisement looking for a <b>${targetClass}</b>. 25gp paid. The notice will run for 7 days.</p>`
                 });
                 
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
             // ADVERT DAILY ROLL
-            html.find('#roll-advert-btn').click(async function(e) {
+            root.querySelector('#roll-advert-btn').addEventListener('click', async function(e) {
                 e.preventDefault();
                 
                 if (!state.advert) return;
@@ -1011,19 +1005,19 @@ if (pcsInParty.length === 0) {
                 }
                 
                 await savePCState(activePC, state);
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
-            html.find('#log-loss-neither-btn').click(async function(e) {
+            root.querySelector('#log-loss-neither-btn').addEventListener('click', async function(e) {
                 e.preventDefault();
                 await addReputationEffect(activePC, -1);
                 ChatMessage.create({
                     content: `<h4>Reputation Log Update</h4><p><b>${activePC.name}</b> lost a class retainer with no body or gear recovered. PC gains bad reputation (<b>-1 penalty</b> to hiring reaction checks).</p>`
                 });
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
-            html.find('#log-loss-body-btn').click(async function(e) {
+            root.querySelector('#log-loss-body-btn').addEventListener('click', async function(e) {
                 e.preventDefault();
                 // Standard reaction check 6+ on 1d20 or 1d6? "standard reaction check 6+"
                 // In D&D/BX, reaction check is on 2d6, or a 1d6 roll? "standard reaction check 6+"
@@ -1048,54 +1042,55 @@ if (pcsInParty.length === 0) {
                         `
                     });
                 }
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
-            html.find('#log-loss-gear-btn').click(async function(e) {
+            root.querySelector('#log-loss-gear-btn').addEventListener('click', async function(e) {
                 e.preventDefault();
                 ChatMessage.create({
                     content: `<h4>Reputation Notice</h4><p>PC brought back the body of the retainer with their possessions. No bad reputation penalty is incurred.</p>`
                 });
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
-            // SELECTING A CANDIDATE FOR NEGOTIATION
-            html.find('#candidates-container').on('click', '.candidate-item', async function(e) {
-                // Ignore if clicked dismiss button
-                if (jQuery(e.target).hasClass('candidate-dismiss')) return;
-                
-                const id = jQuery(this).attr('data-id');
-                state.selectedCandidateId = id;
-                
-                // Clear any previous negotiation outcomes
-                html.find('#negotiation-result-display').empty();
-                html.find('#hire-btn').hide();
-                
-                await savePCState(activePC, state);
-                await refreshUI(html, activePC, state);
-            });
+            // SELECTING OR DISMISSING A CANDIDATE FOR NEGOTIATION
+            root.querySelector('#candidates-container').addEventListener('click', async function(e) {
+                const dismissBtn = e.target.closest('.candidate-dismiss');
+                if (dismissBtn) {
+                    e.stopPropagation();
+                    const id = dismissBtn.getAttribute('data-id');
 
-            // DISMISS CANDIDATE
-            html.find('#candidates-container').on('click', '.candidate-dismiss', async function(e) {
-                e.stopPropagation();
-                const id = jQuery(this).attr('data-id');
-                
-                state.candidates = state.candidates.filter(c => c.id !== id);
-                if (state.selectedCandidateId === id) {
-                    state.selectedCandidateId = null;
+                    state.candidates = state.candidates.filter(c => c.id !== id);
+                    if (state.selectedCandidateId === id) {
+                        state.selectedCandidateId = null;
+                    }
+
+                    await savePCState(activePC, state);
+                    await refreshUI(root, activePC, state);
+                    return;
                 }
-                
+
+                const item = e.target.closest('.candidate-item');
+                if (!item) return;
+
+                const id = item.getAttribute('data-id');
+                state.selectedCandidateId = id;
+
+                // Clear any previous negotiation outcomes
+                root.querySelector('#negotiation-result-display').innerHTML = '';
+                root.querySelector('#hire-btn').style.display = 'none';
+
                 await savePCState(activePC, state);
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
             // UPDATE NEGOTIATION VALUES ON SELECT
-            html.find('#generosity-select').change(function() {
-                refreshUI(html, activePC, state);
+            root.querySelector('#generosity-select').addEventListener('change', function() {
+                refreshUI(root, activePC, state);
             });
 
             // ROLL NEGOTIATION
-            html.find('#roll-negotiation-btn').click(async function(e) {
+            root.querySelector('#roll-negotiation-btn').addEventListener('click', async function(e) {
                 e.preventDefault();
                 
                 const candidate = state.candidates.find(c => c.id === state.selectedCandidateId);
@@ -1103,7 +1098,7 @@ if (pcsInParty.length === 0) {
                 
                 const cha = activePC.system.scores?.cha?.value || activePC.system.abilities?.cha?.value || 10;
                 const reactionMod = getCharismaModifier(cha);
-                const generosityVal = html.find('#generosity-select').val();
+                const generosityVal = root.querySelector('#generosity-select').value;
                 const gen = GENEROSITY_TABLE[generosityVal];
                 const reputationPenalty = await getReputationPenalty(activePC);
                 
@@ -1141,10 +1136,10 @@ if (pcsInParty.length === 0) {
 
                 // Render result locally in dialog
                 const resultColor = isAccepted ? "#55ff55" : (modifiedTotal <= 2 ? "#ff5555" : "#ffaa55");
-                html.find('#negotiation-result-display').html(`
+                root.querySelector('#negotiation-result-display').innerHTML = `
                     <span style="color: ${resultColor};">Result: ${result} (Modified Roll: ${modifiedTotal})</span><br/>
                     <span style="font-size: 0.85em; font-weight: normal; color: #b0b0b0;">${notes}</span>
-                `);
+                `;
                 
                 // Save negotiation results in state temporarily so hire-btn knows
                 state.negotiationSuccess = isAccepted;
@@ -1152,9 +1147,9 @@ if (pcsInParty.length === 0) {
                 state.negotiationGenerosity = generosityVal;
                 
                 if (isAccepted) {
-                    html.find('#hire-btn').show();
+                    root.querySelector('#hire-btn').style.display = '';
                 } else {
-                    html.find('#hire-btn').hide();
+                    root.querySelector('#hire-btn').style.display = 'none';
                 }
                 
                 // Add to Chat
@@ -1182,11 +1177,11 @@ if (pcsInParty.length === 0) {
                 });
 
                 await savePCState(activePC, state);
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
 
             // HIRE & CREATE RETAINER ACTOR
-            html.find('#hire-btn').click(async function(e) {
+            root.querySelector('#hire-btn').addEventListener('click', async function(e) {
                 e.preventDefault();
                 
                 if (!state.negotiationSuccess) return;
@@ -1195,7 +1190,7 @@ if (pcsInParty.length === 0) {
                 if (!candidate) return;
                 
                 const basePCName = activePC.name.split('(')[0].trim();
-                const customName = html.find('#retainer-name-input').val()?.trim();
+                const customName = root.querySelector('#retainer-name-input').value?.trim();
                 const defaultName = candidate.className === "Normal Human" ? "Hireling" : "Retainer";
                 const rName = customName || defaultName;
                 const retainerName = `${rName} (${candidate.className})(${basePCName})`;
@@ -1330,10 +1325,10 @@ if (pcsInParty.length === 0) {
 
                 ui.notifications.info(`Created Retainer Actor: ${newActor.name}`);
                 
-                await refreshUI(html, activePC, state);
+                await refreshUI(root, activePC, state);
             });
     });
-    dialog.render(true);
+    dialog.render({ force: true });
 }
 
 const CLASS_HIT_DIE = {

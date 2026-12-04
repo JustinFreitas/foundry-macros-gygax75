@@ -59,8 +59,7 @@ if (!selectedActors.length) {
                 label: "Set Date",
                 default: true,
                 callback: async (event, button, dialog) => {
-                    const html = $(dialog.element);
-                    const dateString = html.find('#paid-through-date')[0].value;
+                    const dateString = dialog.element.querySelector('#paid-through-date').value;
                     if (!dateString) {
                         ui.notifications.error("Please enter a date.");
                         return;
@@ -94,5 +93,5 @@ if (!selectedActors.length) {
             }
         ]
     });
-    dialog.render(true);
+    dialog.render({ force: true });
 }

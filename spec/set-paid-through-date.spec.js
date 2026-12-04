@@ -1,4 +1,3 @@
-global.$ = (x) => x;
 const fs = require('fs');
 const path = require('path');
 
@@ -17,11 +16,11 @@ class MockDialogV2 {
         if (btn && btn.callback) {
             const value = MockDialogV2.dateValue;
             const html = {
-                find: (selector) => {
+                querySelector: (selector) => {
                     if (selector === '#paid-through-date') {
-                        return [{ value }];
+                        return { value };
                     }
-                    return [];
+                    return null;
                 },
             };
             btn.callback(null, null, { element: html });

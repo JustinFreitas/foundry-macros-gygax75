@@ -39,13 +39,13 @@ if (partyActors.length === 0) {
                 </div>
             `,
             buttons: [
-                { action: "north", label: "North", default: true, callback: (e, b, d) => reorient('North', $(d.element).find('[name="singleFile"]')[0].checked) },
-                { action: "east",  label: "East",  callback: (e, b, d) => reorient('East',  $(d.element).find('[name="singleFile"]')[0].checked) },
-                { action: "south", label: "South", callback: (e, b, d) => reorient('South', $(d.element).find('[name="singleFile"]')[0].checked) },
-                { action: "west",  label: "West",  callback: (e, b, d) => reorient('West',  $(d.element).find('[name="singleFile"]')[0].checked) }
+                { action: "north", label: "North", default: true, callback: (e, b, d) => reorient('North', d.element.querySelector('[name="singleFile"]').checked) },
+                { action: "east",  label: "East",  callback: (e, b, d) => reorient('East',  d.element.querySelector('[name="singleFile"]').checked) },
+                { action: "south", label: "South", callback: (e, b, d) => reorient('South', d.element.querySelector('[name="singleFile"]').checked) },
+                { action: "west",  label: "West",  callback: (e, b, d) => reorient('West',  d.element.querySelector('[name="singleFile"]').checked) }
             ]
         });
-        dialog.render(true);
+        dialog.render({ force: true });
     }
 }
 

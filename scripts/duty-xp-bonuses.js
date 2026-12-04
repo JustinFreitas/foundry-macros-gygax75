@@ -66,10 +66,10 @@ formHtml.push(`
                 label: "Apply Bonuses",
                 default: true,
                 callback: async (event, button, dialog) => {
-                    const html = $(dialog.element);
-                    const requestUserSelectElement = html.find('#request-user-select')[0];
-                    const callerUserSelectElement = html.find('#caller-user-select')[0];
-                    const mapperUserSelectElement = html.find('#mapper-user-select')[0];
+                    const root = dialog.element;
+                    const requestUserSelectElement = root.querySelector('#request-user-select');
+                    const callerUserSelectElement = root.querySelector('#caller-user-select');
+                    const mapperUserSelectElement = root.querySelector('#mapper-user-select');
                     const selectedPlayersSet = new Set([
                         requestUserSelectElement.options[requestUserSelectElement.selectedIndex]?.text,
                         callerUserSelectElement.options[callerUserSelectElement.selectedIndex]?.text,
@@ -145,5 +145,5 @@ formHtml.push(`
             }
         ]
     });
-    dialog.render(true);
+    dialog.render({ force: true });
 }

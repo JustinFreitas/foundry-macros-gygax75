@@ -43,13 +43,13 @@ if (!leaderToken) {
             </div>
         `,
         buttons: [
-            { action: "north", label: "North", default: true, callback: (event, button, dialog) => deploy(0, -1, $(dialog.element).find('[name="singleFile"]')[0].checked, $(dialog.element).find('[name="keepPartyToken"]')[0].checked) },
-            { action: "east",  label: "East",  callback: (event, button, dialog) => deploy(1, 0,  $(dialog.element).find('[name="singleFile"]')[0].checked, $(dialog.element).find('[name="keepPartyToken"]')[0].checked) },
-            { action: "south", label: "South", callback: (event, button, dialog) => deploy(0, 1,  $(dialog.element).find('[name="singleFile"]')[0].checked, $(dialog.element).find('[name="keepPartyToken"]')[0].checked) },
-            { action: "west",  label: "West",  callback: (event, button, dialog) => deploy(-1, 0, $(dialog.element).find('[name="singleFile"]')[0].checked, $(dialog.element).find('[name="keepPartyToken"]')[0].checked) }
+            { action: "north", label: "North", default: true, callback: (event, button, dialog) => deploy(0, -1, dialog.element.querySelector('[name="singleFile"]').checked, dialog.element.querySelector('[name="keepPartyToken"]').checked) },
+            { action: "east",  label: "East",  callback: (event, button, dialog) => deploy(1, 0,  dialog.element.querySelector('[name="singleFile"]').checked, dialog.element.querySelector('[name="keepPartyToken"]').checked) },
+            { action: "south", label: "South", callback: (event, button, dialog) => deploy(0, 1,  dialog.element.querySelector('[name="singleFile"]').checked, dialog.element.querySelector('[name="keepPartyToken"]').checked) },
+            { action: "west",  label: "West",  callback: (event, button, dialog) => deploy(-1, 0, dialog.element.querySelector('[name="singleFile"]').checked, dialog.element.querySelector('[name="keepPartyToken"]').checked) }
         ]
     });
-    dialog.render(true);
+    dialog.render({ force: true });
 }
 
 function getPartyActors() {

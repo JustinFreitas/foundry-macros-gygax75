@@ -1,4 +1,3 @@
-global.$ = (x) => x;
 const fs = require('fs');
 const path = require('path');
 
@@ -75,17 +74,17 @@ describe("Duty XP Bonuses Macro", () => {
         };
 
         const mockHtml = {
-            find: jest.fn(selector => {
+            querySelector: jest.fn(selector => {
                 if (selector === '#request-user-select') {
-                    return [{ value: '1', options: [{ text: 'Player1' }], selectedIndex: 0 }];
+                    return { value: '1', options: [{ text: 'Player1' }], selectedIndex: 0 };
                 }
                 if (selector === '#caller-user-select') {
-                    return [{ value: '2', options: [{ text: 'Player2' }], selectedIndex: 0 }];
+                    return { value: '2', options: [{ text: 'Player2' }], selectedIndex: 0 };
                 }
                 if (selector === '#mapper-user-select') {
-                    return [{ value: '3', options: [{ text: 'Player3' }], selectedIndex: 0 }];
+                    return { value: '3', options: [{ text: 'Player3' }], selectedIndex: 0 };
                 }
-                return [{ value: '', options: [{ text: '' }], selectedIndex: 0 }];
+                return { value: '', options: [{ text: '' }], selectedIndex: 0 };
             })
         };
 

@@ -428,7 +428,7 @@ function openConsumptionDialog(unitsFed) {
                 label: 'Consume',
                 default: true,
                 callback: async (event, button, dialog) => {
-                    const html = $(dialog.element);
+                    const root = dialog.element;
                     
                     const updates = [];
                     let logMessages = [];
@@ -440,7 +440,7 @@ function openConsumptionDialog(unitsFed) {
                     // Collect consumption amounts from the dialog HTML inputs
                     consumableItems.forEach(item => {
                         const itemId = item.id;
-                        const inputElement = html.find(`#input-${itemId}`)[0];
+                        const inputElement = root.querySelector(`#input-${itemId}`);
                         const requestedAmount = Math.max(0, parseInt(inputElement.value) || 0);
                         
                         const itemQuantity = item.system.quantity.value ?? 0;
@@ -499,7 +499,7 @@ function openConsumptionDialog(unitsFed) {
         ],
         close: () => console.log("Consumable Dialog Closed")
     });
-    dialog.render(true); 
+    dialog.render({ force: true }); 
 }
 
 
@@ -557,9 +557,9 @@ const dialog = new DialogV2({
             label: 'Continue',
             default: true,
             callback: (event, button, dialog) => {
-                const html = $(dialog.element);
+                const root = dialog.element;
                 // Get the selected percentage value (0.0 to 1.0)
-                const selectedValue = parseFloat(html.find('input[name="percent_fed"]:checked').val());
+                const selectedValue = parseFloat(root.querySelector('input[name="percent_fed"]:checked').value);
                 
                 // Calculate units fed (always rounding down), based on the water force (largest group)
                 const unitsFed = Math.floor(waterForce * selectedValue);
@@ -584,4 +584,4 @@ const dialog = new DialogV2({
         }
     ]
 });
-    dialog.render(true);
+    dialog.render({ force: true });

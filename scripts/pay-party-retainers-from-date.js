@@ -67,9 +67,8 @@ if (document?.getElementById('start-date')) {
                 label: "Pay Retainers",
                 default: true,
                 callback: async (event, button, dialog) => {
-                    const html = $(dialog.element);
                     const BANK_NAME = 'GP (Bank)';
-                    const startDateString = html.find('#start-date')[0].value;
+                    const startDateString = dialog.element.querySelector('#start-date').value;
                     if (!startDateString) {
                         ui.notifications.error("Please enter a start date.");
                         return;
@@ -175,6 +174,6 @@ if (document?.getElementById('start-date')) {
             }
         ]
     });
-    dialog.render(true);
+    dialog.render({ force: true });
 }
 

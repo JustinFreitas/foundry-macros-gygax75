@@ -41,16 +41,16 @@ if (!partyActor) {
                 </div>
             `,
             buttons: [
-                { action: "north", label: "North", default: true, callback: (event, button, dialog) => collapse(0, -1, $(dialog.element)) },
-                { action: "east",  label: "East",  callback: (event, button, dialog) => collapse(1, 0,  $(dialog.element)) },
-                { action: "south", label: "South", callback: (event, button, dialog) => collapse(0, 1,  $(dialog.element)) },
-                { action: "west",  label: "West",  callback: (event, button, dialog) => collapse(-1, 0, $(dialog.element)) }
+                { action: "north", label: "North", default: true, callback: (event, button, dialog) => collapse(0, -1, dialog.element) },
+                { action: "east",  label: "East",  callback: (event, button, dialog) => collapse(1, 0,  dialog.element) },
+                { action: "south", label: "South", callback: (event, button, dialog) => collapse(0, 1,  dialog.element) },
+                { action: "west",  label: "West",  callback: (event, button, dialog) => collapse(-1, 0, dialog.element) }
             ]
         });
-    dialog.render(true);
+    dialog.render({ force: true });
 
-        async function collapse(dirX, dirY, html) {
-            const size = parseInt(html.find('[name="size"]')[0].value) || 1;
+        async function collapse(dirX, dirY, root) {
+            const size = parseInt(root.querySelector('[name="size"]').value) || 1;
             const gridScale = canvas.grid.size;
 
             // Rank-1 character = lowest marching order (ties broken by id), to

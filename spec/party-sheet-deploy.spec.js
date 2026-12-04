@@ -41,8 +41,6 @@ global.ui = {
     }
 };
 
-global.$ = (x) => x;
-
 class MockDialogV2 {
     static instances = [];
     constructor(dialogData) {
@@ -127,7 +125,7 @@ describe("Party Sheet Deploy Macro", () => {
 
         expect(MockDialogV2.instances.length).toBe(1);
         const dialogData = MockDialogV2.instances[0].config;
-        const mockHtml = { find: jest.fn().mockReturnValue([{ checked: false }]) };
+        const mockHtml = { querySelector: jest.fn().mockReturnValue({ checked: false }) };
 
         // Simulate clicking 'North'
         await dialogData.buttons.find(b => b.action === "north").callback(null, null, { element: mockHtml });
@@ -156,7 +154,7 @@ describe("Party Sheet Deploy Macro", () => {
         game.actors.filter.mockReturnValue(actors);
 
         eval(macroScript);
-        const mockHtml = { find: jest.fn((selector) => [{ checked: selector.includes("singleFile") }]) };
+        const mockHtml = { querySelector: jest.fn((selector) => ({ checked: selector.includes("singleFile") })) };
         await MockDialogV2.instances[0].config.buttons.find(b => b.action === "north").callback(null, null, { element: mockHtml });
 
         // Single file North facing: (500,500) -> (500,600) -> (500,700)
@@ -179,7 +177,7 @@ describe("Party Sheet Deploy Macro", () => {
         game.actors.filter.mockReturnValue([actor('a1'), actor('a2')]);
 
         eval(macroScript);
-        const mockHtml = { find: jest.fn().mockReturnValue([{ checked: false }]) };
+        const mockHtml = { querySelector: jest.fn().mockReturnValue({ checked: false }) };
         await MockDialogV2.instances[0].config.buttons.find(b => b.action === "east").callback(null, null, { element: mockHtml });
 
         const created = canvas.scene.createEmbeddedDocuments.mock.calls[0][1];
@@ -205,7 +203,7 @@ describe("Party Sheet Deploy Macro", () => {
                 ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'].map(actor)
             );
             eval(macroScript);
-            const mockHtml = { find: jest.fn().mockReturnValue([{ checked: false }]) };
+            const mockHtml = { querySelector: jest.fn().mockReturnValue({ checked: false }) };
             await MockDialogV2.instances[0].config.buttons.find(b => b.action === "north").callback(null, null, { element: mockHtml });
             return placedCoords();
         };
@@ -235,7 +233,7 @@ describe("Party Sheet Deploy Macro", () => {
         blockEdges([[[5, 5], [5, 6]]]);
 
         eval(macroScript);
-        const mockHtml = { find: jest.fn().mockReturnValue([{ checked: false }]) }; // double file
+        const mockHtml = { querySelector: jest.fn().mockReturnValue({ checked: false }) }; // double file
         await MockDialogV2.instances[0].config.buttons.find(b => b.action === "north").callback(null, null, { element: mockHtml });
 
         const coords = placedCoords();
@@ -267,7 +265,7 @@ describe("Party Sheet Deploy Macro", () => {
         }];
 
         eval(macroScript);
-        const mockHtml = { find: jest.fn().mockReturnValue([{ checked: false }]) }; // double file
+        const mockHtml = { querySelector: jest.fn().mockReturnValue({ checked: false }) }; // double file
         // Facing North => "back" runs +y, i.e. down the corridor and around the bend.
         await MockDialogV2.instances[0].config.buttons.find(b => b.action === "north").callback(null, null, { element: mockHtml });
 
@@ -303,7 +301,7 @@ describe("Party Sheet Deploy Macro", () => {
         }];
 
         eval(macroScript);
-        const mockHtml = { find: jest.fn().mockReturnValue([{ checked: false }]) }; // double file
+        const mockHtml = { querySelector: jest.fn().mockReturnValue({ checked: false }) }; // double file
         await MockDialogV2.instances[0].config.buttons.find(b => b.action === "north").callback(null, null, { element: mockHtml });
 
         const coords = placedCoords();
@@ -333,7 +331,7 @@ describe("Party Sheet Deploy Macro", () => {
         );
 
         eval(macroScript);
-        const mockHtml = { find: jest.fn().mockReturnValue([{ checked: false }]) }; // double file
+        const mockHtml = { querySelector: jest.fn().mockReturnValue({ checked: false }) }; // double file
         await MockDialogV2.instances[0].config.buttons.find(b => b.action === "north").callback(null, null, { element: mockHtml });
 
         const coords = placedCoords();
@@ -375,7 +373,7 @@ describe("Party Sheet Deploy Macro", () => {
         }];
 
         eval(macroScript);
-        const mockHtml = { find: jest.fn((selector) => [{ checked: selector.includes("singleFile") }]) }; // single file
+        const mockHtml = { querySelector: jest.fn((selector) => ({ checked: selector.includes("singleFile") })) }; // single file
         await MockDialogV2.instances[0].config.buttons.find(b => b.action === "west").callback(null, null, { element: mockHtml });
 
         const coords = placedCoords();
@@ -401,7 +399,7 @@ describe("Party Sheet Deploy Macro", () => {
         }];
 
         eval(macroScript);
-        const mockHtml = { find: jest.fn().mockReturnValue([{ checked: false }]) };
+        const mockHtml = { querySelector: jest.fn().mockReturnValue({ checked: false }) };
         await MockDialogV2.instances[0].config.buttons.find(b => b.action === "north").callback(null, null, { element: mockHtml });
 
         const created = canvas.scene.createEmbeddedDocuments.mock.calls[0][1];
