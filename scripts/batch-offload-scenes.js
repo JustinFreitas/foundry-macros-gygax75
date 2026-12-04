@@ -44,6 +44,12 @@
     };
 
     // Export scene to compendium preserving exact 16-char ID and mapping metadata
+    // Foundry 14.371 disallows creating documents with keepId: true if the ID already exists in the pack
+    const existingInPack = await pack.getDocument(scene.id);
+    if (existingInPack) {
+      await existingInPack.delete();
+    }
+
     await pack.importDocument(scene, {
       keepId: true,
       transform: (data) => foundry.utils.mergeObject(data, updateData)
